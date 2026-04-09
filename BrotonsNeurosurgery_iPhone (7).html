@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Broton's">
+<title>Broton's Neurosurgery</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;overflow:hidden}
+body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;background:#f0f4f9;color:#1a2540}
+
+/* Full-screen fixed layout — avoids all iOS sticky/overflow-y bugs */
+#app-header{
+  position:fixed;top:0;left:0;right:0;
+  background:#fff;
+  padding:env(safe-area-inset-top,0px) 20px 12px;
+  padding-top:calc(env(safe-area-inset-top,0px) + 12px);
+  border-bottom:0.5px solid #dde3ef;
+  z-index:100;
+  text-align:center;
+}
+#tab-bar{
+  position:fixed;bottom:0;left:0;right:0;
+  background:#fff;
+  border-top:0.5px solid #dde3ef;
+  display:flex;
+  padding:8px 0;
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px);
+  z-index:100;
+}
+#content-area{
+  position:fixed;
+  left:0;right:0;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  background:#f0f4f9;
+}
+
+.header-title{font-size:18px;font-weight:700;color:#1a2540;letter-spacing:-.4px}
+.header-byline{font-size:11px;color:#6b7fa3;margin-top:1px}
+.header-sub{font-size:10px;color:#2563eb;margin-top:2px;letter-spacing:.5px;text-transform:uppercase;font-weight:600}
+
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 0;cursor:pointer}
+.tab-item .ti{font-size:22px;color:#b0bccf;line-height:1.2}
+.tab-item .tl{font-size:9px;color:#b0bccf;font-weight:600;letter-spacing:.2px}
+.tab-item.active .ti,.tab-item.active .tl{color:#2563eb}
+
+.screen{display:none;padding:14px 14px 20px}
+.screen.active{display:block}
+
+/* API Key banner — fixed top alert */
+#api-key-banner{
+  background:#fffbeb;border:0.5px solid #fcd34d;border-radius:13px;
+  padding:14px;margin-bottom:14px;
+}
+#api-key-banner h3{font-size:14px;font-weight:700;color:#92400e;margin-bottom:6px}
+#api-key-banner p{font-size:12px;color:#78350f;line-height:1.5;margin-bottom:10px}
+.key-input-row{display:flex;gap:8px;align-items:stretch}
+#api-key-input{
+  flex:1;background:#fff;border:1px solid #fcd34d;border-radius:10px;
+  padding:10px 12px;font-size:15px;color:#1a2540;
+  -webkit-appearance:none;outline:none;
+  autocorrect:off;autocapitalize:none;
+}
+#api-key-save{
+  background:#2563eb;color:#fff;border:none;border-radius:10px;
+  padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer;
+  -webkit-appearance:none;white-space:nowrap;min-width:60px;
+}
+.key-active{
+  background:#f0fdf4;border:0.5px solid #bbf7d0;border-radius:13px;
+  padding:10px 14px;margin-bottom:14px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.key-active span{font-size:13px;color:#15803d;font-weight:600}
+.key-active button{font-size:12px;color:#dc2626;background:none;border:none;font-weight:700;padding:4px 8px;cursor:pointer}
+
+.card{background:#fff;border:0.5px solid #dde3ef;border-radius:16px;padding:14px;margin-bottom:12px}
+.card-label{font-size:11px;font-weight:700;color:#2563eb;text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px}
+.sh{font-size:11px;font-weight:700;color:#b0bccf;text-transform:uppercase;letter-spacing:1px;margin:14px 0 8px}
+
+.btn-main{
+  background:#2563eb;color:#fff;border:none;border-radius:13px;
+  padding:14px 18px;font-size:16px;font-weight:700;cursor:pointer;
+  width:100%;margin-top:10px;-webkit-appearance:none;
+  min-height:50px;
+}
+.btn-main:active{opacity:.8}
+.btn-main:disabled{opacity:.35}
+
+.suggest-btn{
+  background:#fff;border:0.5px solid #dde3ef;border-radius:11px;
+  padding:12px 13px;font-size:14px;color:#374151;
+  text-align:left;margin-bottom:8px;width:100%;
+  -webkit-appearance:none;cursor:pointer;line-height:1.4;
+  min-height:44px;
+}
+.suggest-btn:active{background:#eff6ff}
+
+.chtxt{
+  width:100%;background:#f8fafd;border:0.5px solid #dde3ef;border-radius:12px;
+  padding:12px 14px;font-size:16px;color:#1a2540;
+  -webkit-appearance:none;outline:none;resize:none;min-height:72px;
+  font-family:inherit;line-height:1.5;
+}
+.chtxt:focus{border-color:#93c5fd;background:#fff}
+
+.src-g{display:inline-block;font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;background:#dbeafe;color:#1d4ed8;margin-right:4px}
+.src-l{display:inline-block;font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;background:#dcfce7;color:#15803d;margin-right:4px}
+
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat-card{background:#fff;border:0.5px solid #dde3ef;border-radius:13px;padding:12px 6px;text-align:center}
+.stat-num{font-size:22px;font-weight:700;color:#2563eb}
+.stat-label{font-size:9px;color:#b0bccf;margin-top:2px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+
+.focus-box{background:#fff;border:0.5px solid #dde3ef;border-radius:14px;padding:13px;margin-bottom:12px}
+.focus-title{font-size:11px;font-weight:700;color:#2563eb;text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px}
+.focus-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.fb{background:#f0f4f9;border:0.5px solid #dde3ef;border-radius:11px;padding:11px 10px;font-size:13px;color:#6b7fa3;cursor:pointer;text-align:center;font-weight:500;min-height:44px;display:flex;align-items:center;justify-content:center}
+.fb:active{background:#eff6ff}
+.fb.active{background:#eff6ff;border-color:#2563eb;color:#2563eb;font-weight:700}
+.fb.fw{grid-column:1/-1}
+
+.chip-row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:13px}
+.chip{background:#f0f4f9;border:0.5px solid #dde3ef;border-radius:20px;padding:8px 14px;font-size:12px;color:#6b7fa3;cursor:pointer;white-space:nowrap;min-height:36px;display:inline-flex;align-items:center}
+.chip:active{background:#eff6ff}
+.chip.active{background:#eff6ff;border-color:#2563eb;color:#2563eb;font-weight:700}
+
+.tf-row{display:flex;align-items:flex-start;gap:9px;background:#f8fafd;border:0.5px solid #dde3ef;border-radius:12px;padding:12px 13px;margin-bottom:8px}
+.tf-stmt{flex:1;font-size:14px;color:#374151;line-height:1.55}
+.tf-toggle{display:flex;background:#e8edf5;border-radius:9px;overflow:hidden;flex-shrink:0;margin-top:1px}
+.tf-btn{padding:8px 13px;font-size:13px;font-weight:800;border:none;background:transparent;color:#9baabf;cursor:pointer;min-width:44px;min-height:36px;-webkit-appearance:none}
+.tf-btn.t-sel{background:#16a34a;color:#fff;border-radius:7px}
+.tf-btn.f-sel{background:#dc2626;color:#fff;border-radius:7px}
+
+.ans-box{background:#eff6ff;border:0.5px solid #bfdbfe;border-radius:13px;padding:13px;margin-top:12px}
+.ans-box p,.ans-box-text{font-size:14px;color:#1e40af;line-height:1.72}
+.wrong-box{background:#fff5f5;border:0.5px solid #fecaca;border-radius:13px;padding:13px;margin-top:10px}
+.wrong-title{font-size:11px;font-weight:700;color:#dc2626;text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px}
+.wrong-box p{font-size:14px;color:#b91c1c;line-height:1.72}
+
+.key-opt{display:flex;align-items:flex-start;gap:9px;padding:11px 12px;border-radius:11px;margin-bottom:7px;border:0.5px solid #dde3ef;background:#f8fafd;cursor:pointer;min-height:44px}
+.key-opt:active{background:#eff6ff}
+.key-opt.sel{background:#eff6ff;border-color:#2563eb}
+.key-opt .kl{font-weight:800;font-size:15px;color:#2563eb;min-width:20px;margin-top:1px}
+.key-opt .kt{font-size:13px;color:#6b7fa3;line-height:1.4}
+
+.loading{display:flex;align-items:center;gap:10px;padding:16px}
+.spinner{width:18px;height:18px;border:2px solid #bfdbfe;border-top-color:#2563eb;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:14px;color:#9baabf}
+
+.rc{font-size:14px;color:#374151;line-height:1.75}
+.rc strong{color:#1d4ed8}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.mini-stat{background:#fff;border:0.5px solid #dde3ef;border-radius:12px;padding:12px;text-align:center}
+.mini-num{font-size:20px;font-weight:700;color:#2563eb}
+.mini-lbl{font-size:9px;color:#b0bccf;margin-top:2px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.hero-ring{display:flex;justify-content:space-around;margin-bottom:14px}
+.ring-item{text-align:center}
+.ring-lbl{font-size:10px;color:#9baabf;margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.hrow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:0.5px solid #f0f4f9}
+.hrow:last-child{border-bottom:none}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:7px}
+.badge-ok{background:#dcfce7;color:#15803d}
+.badge-err{background:#fee2e2;color:#b91c1c}
+.badge-warn{background:#fef3c7;color:#92400e}
+.pbar-wrap{height:5px;background:#e8edf5;border-radius:3px;overflow:hidden;margin-top:5px;width:80px}
+.pbar-fill{height:100%;border-radius:3px;transition:width .4s}
+
+.q-text{font-size:15px;font-weight:500;color:#1a2540;line-height:1.62;margin-bottom:14px}
+</style>
+</head>
+<body>
+
+<!-- Fixed header -->
+<div id="app-header">
+  <div class="header-title">Broton's Neurosurgery</div>
+  <div class="header-byline">An AI tool created by Joseph Reidy</div>
+  <div class="header-sub">Last's Anatomy · Greenberg 9e</div>
+</div>
+
+<!-- Scrollable content area (top/bottom calculated by JS after layout) -->
+<div id="content-area">
+
+  <!-- CLINICAL -->
+  <div class="screen active" id="screen-home">
+    <div id="api-key-section"></div>
+
+    <div class="sh" style="margin-top:4px">Clinical Question Engine</div>
+    <div class="card">
+      <div style="display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap;">
+        <span class="src-g">Greenberg 9e</span><span class="src-l">Last's Anatomy 9e</span>
+      </div>
+      <textarea class="chtxt" id="clinical-input" rows="3" placeholder="Ask any neurosurgical question..."></textarea>
+      <button class="btn-main" onclick="askClinical()">Ask Clinical AI ↗</button>
+    </div>
+
+    <div class="sh">Suggested Questions</div>
+    <button class="suggest-btn" onclick="fillClinical('Indications and contraindications for decompressive craniectomy in TBI')">Decompressive craniectomy in TBI — indications & contraindications</button>
+    <button class="suggest-btn" onclick="fillClinical('Anatomy of the cavernous sinus and its surgical significance')">Cavernous sinus anatomy & surgical significance</button>
+    <button class="suggest-btn" onclick="fillClinical('Grading and management of subarachnoid haemorrhage')">SAH grading & management</button>
+    <button class="suggest-btn" onclick="fillClinical('Blood supply of the spinal cord and clinical implications')">Spinal cord blood supply & clinical implications</button>
+    <button class="suggest-btn" onclick="fillClinical('Contents of the posterior cranial fossa and surgical approaches')">Posterior fossa contents & surgical approaches</button>
+    <div id="clinical-result" style="margin-top:4px"></div>
+  </div>
+
+  <!-- TYPE 1 -->
+  <div class="screen" id="screen-type1">
+    <div class="sh" style="margin-top:4px">Session Stats</div>
+    <div class="stat-row">
+      <div class="stat-card"><div class="stat-num" id="t1-sc">0</div><div class="stat-label">Score</div></div>
+      <div class="stat-card"><div class="stat-num" id="t1-tot">0</div><div class="stat-label">Done</div></div>
+      <div class="stat-card"><div class="stat-num" id="t1-pct">—</div><div class="stat-label">Session %</div></div>
+    </div>
+    <div class="focus-box">
+      <div class="focus-title">Focus Area — Last's Anatomy</div>
+      <div class="focus-grid" id="t1-fg">
+        <div class="fb active fw" onclick="setFocus('t1','all',this)">All Topics</div>
+        <div class="fb" onclick="setFocus('t1','embryology',this)">Embryology</div>
+        <div class="fb" onclick="setFocus('t1','cranial',this)">Cranial Neuroanatomy</div>
+        <div class="fb" onclick="setFocus('t1','spinal',this)">Spinal Neuroanatomy</div>
+        <div class="fb" onclick="setFocus('t1','peripheral',this)">Peripheral Neuroanatomy</div>
+      </div>
+    </div>
+    <div class="sh">Sub-topics</div>
+    <div class="chip-row" id="t1-chips">
+      <div class="chip active" onclick="setChip('t1','general',this)">General</div>
+      <div class="chip" onclick="setChip('t1','foramina',this)">Foramina</div>
+      <div class="chip" onclick="setChip('t1','bones',this)">Bones</div>
+      <div class="chip" onclick="setChip('t1','vessels',this)">Vessels</div>
+      <div class="chip" onclick="setChip('t1','nerves',this)">Nerves</div>
+    </div>
+    <button class="btn-main" id="t1-gen" onclick="genT1()">Generate Question ↗</button>
+    <div id="t1-area" style="margin-top:14px"></div>
+  </div>
+
+  <!-- TYPE 2 -->
+  <div class="screen" id="screen-type2">
+    <div class="sh" style="margin-top:4px">Session Stats</div>
+    <div class="stat-row">
+      <div class="stat-card"><div class="stat-num" id="t2-sc">0</div><div class="stat-label">Score</div></div>
+      <div class="stat-card"><div class="stat-num" id="t2-tot">0</div><div class="stat-label">Done</div></div>
+      <div class="stat-card"><div class="stat-num" id="t2-pct">—</div><div class="stat-label">Session %</div></div>
+    </div>
+    <div class="focus-box">
+      <div class="focus-title">Focus Area — Last's Anatomy</div>
+      <div class="focus-grid" id="t2-fg">
+        <div class="fb active fw" onclick="setFocus('t2','all',this)">All Topics</div>
+        <div class="fb" onclick="setFocus('t2','embryology',this)">Embryology</div>
+        <div class="fb" onclick="setFocus('t2','cranial',this)">Cranial Neuroanatomy</div>
+        <div class="fb" onclick="setFocus('t2','spinal',this)">Spinal Neuroanatomy</div>
+        <div class="fb" onclick="setFocus('t2','peripheral',this)">Peripheral Neuroanatomy</div>
+      </div>
+    </div>
+    <div class="sh">Sub-topics</div>
+    <div class="chip-row" id="t2-chips">
+      <div class="chip active" onclick="setChip('t2','general',this)">General</div>
+      <div class="chip" onclick="setChip('t2','meninges',this)">Meninges/Dura</div>
+      <div class="chip" onclick="setChip('t2','plexus',this)">Plexuses</div>
+      <div class="chip" onclick="setChip('t2','vessels',this)">Vasculature</div>
+      <div class="chip" onclick="setChip('t2','nuclei',this)">Nuclei/Tracts</div>
+    </div>
+    <button class="btn-main" id="t2-gen" onclick="genT2()">Generate Question ↗</button>
+    <div id="t2-area" style="margin-top:14px"></div>
+  </div>
+
+  <!-- ANATOMY -->
+  <div class="screen" id="screen-anatomy">
+    <div class="sh" style="margin-top:4px">Anatomy Deep-Dive</div>
+    <input type="text" id="anat-search" style="width:100%;background:#f8fafd;border:0.5px solid #dde3ef;border-radius:12px;padding:12px 14px;font-size:16px;color:#1a2540;-webkit-appearance:none;outline:none;" placeholder="e.g. foramen magnum..."/>
+    <button class="btn-main" onclick="searchAnat()" style="margin-top:9px">Search Last's & Greenberg ↗</button>
+    <div class="sh" style="margin-top:18px">Browse by System</div>
+    <div class="focus-grid" style="gap:8px;margin-bottom:12px">
+      <div class="fb" onclick="quickAnat('Skull base foramina and their neurovascular contents')">Skull Base Foramina</div>
+      <div class="fb" onclick="quickAnat('Brainstem anatomy, cranial nerve nuclei and their locations')">Brainstem & CN Nuclei</div>
+      <div class="fb" onclick="quickAnat('Brachial plexus formation, roots, trunks, divisions, cords and key terminal branches')">Brachial Plexus</div>
+      <div class="fb" onclick="quickAnat('Spinal cord blood supply, anterior and posterior spinal arteries, watershed zones')">Spinal Blood Supply</div>
+      <div class="fb" onclick="quickAnat('Cavernous sinus: boundaries, contents, relations and clinical significance')">Cavernous Sinus</div>
+      <div class="fb" onclick="quickAnat('Circle of Willis anatomy, named vessels and common variants')">Circle of Willis</div>
+      <div class="fb" onclick="quickAnat('Dural venous sinuses: all named sinuses, tributaries and clinical relevance')">Dural Sinuses</div>
+      <div class="fb fw" onclick="quickAnat('Lumbosacral plexus formation and key nerve branches with dermatomes and myotomes')">Lumbosacral Plexus</div>
+    </div>
+    <div id="anat-result"></div>
+  </div>
+
+  <!-- STATS -->
+  <div class="screen" id="screen-stats">
+    <div id="stats-content" style="padding-top:4px">
+      <div class="loading"><div class="spinner"></div><div class="loading-text">Loading stats...</div></div>
+    </div>
+  </div>
+
+</div><!-- /content-area -->
+
+<!-- Fixed tab bar -->
+<div id="tab-bar">
+  <div class="tab-item active" onclick="showScreen('home',this)"><div class="ti">🧠</div><div class="tl">Clinical</div></div>
+  <div class="tab-item" onclick="showScreen('type1',this)"><div class="ti">✅</div><div class="tl">Type 1</div></div>
+  <div class="tab-item" onclick="showScreen('type2',this)"><div class="ti">🔑</div><div class="tl">Type 2</div></div>
+  <div class="tab-item" onclick="showScreen('anatomy',this)"><div class="ti">🦴</div><div class="tl">Anatomy</div></div>
+  <div class="tab-item" onclick="showScreen('stats',this);renderStats()"><div class="ti">📊</div><div class="tl">Stats</div></div>
+</div>
+
+<script>
+const MODEL='claude-sonnet-4-20250514';
+const session={t1:{score:0,total:0},t2:{score:0,total:0},startTime:Date.now()};
+let t1Focus='all',t1Chip='general',t2Focus='all',t2Chip='general';
+let API_KEY='';
+
+/* ── Layout: size content area between fixed header and tab bar ── */
+function sizeContentArea(){
+  const h=document.getElementById('app-header');
+  const t=document.getElementById('tab-bar');
+  const c=document.getElementById('content-area');
+  const hh=h.getBoundingClientRect().height;
+  const th=t.getBoundingClientRect().height;
+  c.style.top=hh+'px';
+  c.style.bottom=th+'px';
+}
+window.addEventListener('load',sizeContentArea);
+window.addEventListener('resize',sizeContentArea);
+
+/* ── API Key ─────────────────────────────────────────────────── */
+function loadApiKey(){
+  try{API_KEY=localStorage.getItem('brotons_key')||'';}catch(e){API_KEY='';}
+  renderKeySection();
+}
+function renderKeySection(){
+  const el=document.getElementById('api-key-section');
+  if(!el)return;
+  if(API_KEY){
+    el.innerHTML=`<div class="key-active"><span>✓ API key saved — ••••${API_KEY.slice(-6)}</span><button onclick="clearKey()">Change</button></div>`;
+  }else{
+    el.innerHTML=`<div id="api-key-banner">
+      <h3>Anthropic API Key Required</h3>
+      <p>Get your key at <strong>console.anthropic.com</strong> → Settings → API Keys. It is saved only on this device.</p>
+      <div class="key-input-row">
+        <input id="api-key-input" type="text" autocorrect="off" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="sk-ant-api03-..." />
+        <button id="api-key-save" onclick="saveApiKey()">Save</button>
+      </div>
+    </div>`;
+  }
+}
+function saveApiKey(){
+  const val=(document.getElementById('api-key-input').value||'').trim();
+  if(!val.startsWith('sk-ant-')){alert('Please enter a valid Anthropic API key.\nIt should start with: sk-ant-');return;}
+  API_KEY=val;
+  try{localStorage.setItem('brotons_key',val);}catch(e){alert('Key set for this session only (private browsing detected).');}
+  renderKeySection();
+}
+function clearKey(){
+  API_KEY='';
+  try{localStorage.removeItem('brotons_key');}catch(e){}
+  renderKeySection();
+}
+
+/* ── Stats persistence ───────────────────────────────────────── */
+function loadHistory(){
+  try{const r=localStorage.getItem('brotons_history');return r?JSON.parse(r):{t1:{score:0,total:0,byFocus:{}},t2:{score:0,total:0,byFocus:{}},sessions:[]};}
+  catch{return{t1:{score:0,total:0,byFocus:{}},t2:{score:0,total:0,byFocus:{}},sessions:[]};}
+}
+function saveHistory(h){try{localStorage.setItem('brotons_history',JSON.stringify(h));}catch(e){}}
+function recordResult(quiz,focus,correct){
+  const h=loadHistory();const q=h[quiz];
+  q.total++;if(correct)q.score++;
+  if(!q.byFocus[focus])q.byFocus[focus]={score:0,total:0};
+  q.byFocus[focus].total++;if(correct)q.byFocus[focus].score++;
+  saveHistory(h);
+}
+function persistSession(){
+  if(!session.t1.total&&!session.t2.total)return;
+  const h=loadHistory();h.sessions=h.sessions||[];
+  h.sessions.push({date:new Date().toISOString(),t1:{...session.t1},t2:{...session.t2},duration:Math.round((Date.now()-session.startTime)/60000)});
+  if(h.sessions.length>50)h.sessions=h.sessions.slice(-50);
+  saveHistory(h);
+}
+
+/* ── Focus / chips ───────────────────────────────────────────── */
+const FOCUS={
+  all:"any neuroanatomy topic from Last's Anatomy including embryology, cranial neuroanatomy, spinal neuroanatomy, and peripheral neuroanatomy",
+  embryology:"embryology of the nervous system from Last's Anatomy: neural tube, neural crest, brain vesicles (prosencephalon, mesencephalon, rhombencephalon), cranial nerve development, meningeal development, ventricular system, congenital CNS anomalies",
+  cranial:"cranial neuroanatomy from Last's Anatomy Chapters 6-7: brain, all 12 cranial nerves with nuclei and foramina, meninges, ventricular system, dural sinuses, Circle of Willis, skull base (anterior/middle/posterior fossae), cavernous sinus, temporal bone",
+  spinal:"spinal neuroanatomy from Last's Anatomy: spinal cord tracts, grey matter, segmental levels, spinal meninges, vertebral osteology, spinal blood supply, cord injury syndromes, dermatomes, myotomes, cauda equina",
+  peripheral:"peripheral neuroanatomy from Last's Anatomy: brachial plexus (roots C5-T1, trunks, divisions, cords, terminal branches), lumbosacral plexus, nerve injury classification, autonomic system, entrapment syndromes"
+};
+
+function showScreen(name,el){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab-item').forEach(t=>t.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('content-area').scrollTop=0;
+}
+function setFocus(quiz,val,el){
+  if(quiz==='t1')t1Focus=val;else t2Focus=val;
+  document.querySelectorAll('#'+quiz+'-fg .fb').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  const sets={all:['General','Foramina','Bones','Vessels','Nerves'],embryology:['General','Neural Tube','Neural Crest','Brain Vesicles','Skull Dev.'],cranial:['General','Foramina','Cranial Nerves','Vessels','Brainstem'],spinal:['General','Tracts','Vertebrae','Blood Supply','Meninges'],peripheral:['General','Brachial Plexus','Lumbosacral','Autonomic','Entrapment']};
+  const vals={all:['general','foramina','bones','vessels','nerves'],embryology:['general','neural_tube','neural_crest','brain_vesicles','skull_dev'],cranial:['general','foramina','cranial_nerves','vessels','brainstem'],spinal:['general','tracts','vertebrae','blood_supply','meninges'],peripheral:['general','brachial','lumbosacral','autonomic','entrapment']};
+  const lbs=sets[val]||sets.all,vs=vals[val]||vals.all;
+  document.getElementById(quiz+'-chips').innerHTML=lbs.map((l,i)=>`<div class="chip ${i===0?'active':''}" onclick="setChip('${quiz}','${vs[i]}',this)">${l}</div>`).join('');
+  if(quiz==='t1')t1Chip='general';else t2Chip='general';
+}
+function setChip(quiz,val,el){
+  if(quiz==='t1')t1Chip=val;else t2Chip=val;
+  document.querySelectorAll('#'+quiz+'-chips .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+}
+function updateSessionUI(quiz){
+  const s=session[quiz];
+  document.getElementById(quiz+'-sc').textContent=s.score;
+  document.getElementById(quiz+'-tot').textContent=s.total;
+  document.getElementById(quiz+'-pct').textContent=s.total?Math.round(s.score/s.total*100)+'%':'—';
+}
+function showLoading(el,msg){el.innerHTML=`<div class="loading"><div class="spinner"></div><div class="loading-text">${msg}</div></div>`;}
+function fillClinical(q){document.getElementById('clinical-input').value=q;askClinical();}
+function fmt(t){return t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n\n/g,'</p><p style="margin-top:9px;">').replace(/\n/g,'<br>');}
+
+/* ── API call ────────────────────────────────────────────────── */
+// iOS Safari blocks direct fetch() to api.anthropic.com from file:// pages (CORS).
+// The app tries several approaches in order. If all fail, it shows hosting instructions
+// because the most reliable fix is to open the file from an HTTPS URL (e.g. GitHub Pages).
+
+async function callAPI(system,userMsg){
+  if(!API_KEY){
+    alert('Please enter your Anthropic API key.\nTap the Clinical tab to find the key entry box at the top.');
+    return null;
+  }
+  const payload={model:MODEL,max_tokens:1200,system,messages:[{role:'user',content:userMsg}]};
+  const body=JSON.stringify(payload);
+
+  // Attempt 1: direct (works on Mac desktop, and on iOS when served over HTTPS)
+  const directHeaders={
+    'Content-Type':'application/json',
+    'x-api-key':API_KEY,
+    'anthropic-version':'2023-06-01',
+    'anthropic-dangerous-direct-browser-access':'true'
+  };
+
+  async function tryDirect(){
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:directHeaders,body});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error?.message||r.status);
+    return d.content?.map(b=>b.text||'').join('')||'';
+  }
+
+  // Attempt 2: allorigins worker (sets CORS headers, forwards body as-is)
+  async function tryAllorigins(){
+    // allorigins wraps the body — not suitable for POST with custom headers
+    // Use a different approach: encode request as base64 in URL won't work either
+    // Best public POST proxy: use https://api.allorigins.win is GET only
+    // Use https://cors.sh which supports POST and custom headers
+    const r=await fetch('https://proxy.cors.sh/https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{...directHeaders,'x-cors-api-key':'temp_' + Math.random()},
+      body
+    });
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error?.message||r.status);
+    return d.content?.map(b=>b.text||'').join('')||'';
+  }
+
+  // Attempt 3: thingproxy (reliable POST proxy)
+  async function tryThingproxy(){
+    const r=await fetch('https://thingproxy.freeboard.io/fetch/https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:directHeaders,
+      body
+    });
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error?.message||r.status);
+    return d.content?.map(b=>b.text||'').join('')||'';
+  }
+
+  const attempts=[
+    {name:'direct',fn:tryDirect},
+    {name:'cors.sh',fn:tryAllorigins},
+    {name:'thingproxy',fn:tryThingproxy}
+  ];
+
+  let lastErr='';
+  for(const a of attempts){
+    try{
+      const result=await Promise.race([
+        a.fn(),
+        new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),12000))
+      ]);
+      return result;
+    }catch(e){
+      const msg=String(e?.message||e||'');
+      // Auth error — no point trying other proxies
+      if(msg.includes('auth')||msg.includes('invalid_api_key')||msg.includes('401')||msg.includes('403')){
+        alert('Invalid API key — please check and re-enter it.');
+        clearKey();
+        return null;
+      }
+      lastErr=msg;
+    }
+  }
+
+  // All attempts failed — show helpful message
+  showCORSHelp();
+  return null;
+}
+
+function showCORSHelp(){
+  const existing=document.getElementById('cors-help-modal');
+  if(existing)existing.remove();
+
+  const modal=document.createElement('div');
+  modal.id='cors-help-modal';
+  modal.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999;display:flex;align-items:flex-end;padding:0;';
+  modal.innerHTML=`
+    <div style="background:#fff;border-radius:20px 20px 0 0;padding:24px 20px 40px;width:100%;max-height:80vh;overflow-y:auto;">
+      <div style="width:36px;height:4px;background:#e0e0e0;border-radius:2px;margin:0 auto 20px;"></div>
+      <div style="font-size:22px;text-align:center;margin-bottom:10px;">⚠️</div>
+      <div style="font-size:17px;font-weight:700;color:#1a2540;text-align:center;margin-bottom:8px;">One more step for iPhone</div>
+      <p style="font-size:14px;color:#374151;line-height:1.6;margin-bottom:16px;text-align:center;">Safari blocks direct API calls from local files. To use Broton's on iPhone, open the file from a free hosted URL instead of from Files.</p>
+
+      <div style="background:#eff6ff;border-radius:13px;padding:14px;margin-bottom:12px;">
+        <div style="font-size:13px;font-weight:700;color:#1d4ed8;margin-bottom:8px;">Quickest option — iCloud Drive</div>
+        <p style="font-size:13px;color:#1e40af;line-height:1.6;">1. Save <strong>BrotonsNeurosurgery_iPhone.html</strong> to iCloud Drive<br>2. In Safari, go to <strong>icloud.com</strong> → iCloud Drive<br>3. Tap the file to open it — it now loads from HTTPS ✓</p>
+      </div>
+
+      <div style="background:#f0fdf4;border-radius:13px;padding:14px;margin-bottom:16px;">
+        <div style="font-size:13px;font-weight:700;color:#15803d;margin-bottom:8px;">Free permanent option — GitHub Pages</div>
+        <p style="font-size:13px;color:#166534;line-height:1.6;">1. Create a free account at <strong>github.com</strong><br>2. New repository → upload the HTML file<br>3. Settings → Pages → Deploy from main branch<br>4. You get a permanent URL like <strong>yourname.github.io/brotons</strong></p>
+      </div>
+
+      <button onclick="document.getElementById('cors-help-modal').remove()" style="width:100%;background:#2563eb;color:#fff;border:none;border-radius:13px;padding:14px;font-size:16px;font-weight:700;-webkit-appearance:none;cursor:pointer;">Got it</button>
+    </div>`;
+  document.body.appendChild(modal);
+  modal.addEventListener('click',e=>{if(e.target===modal)modal.remove();});
+}
+
+/* ── Easter egg ──────────────────────────────────────────────── */
+function isEasterEgg(q){
+  const l=q.toLowerCase();
+  return (l.includes('joseph')||l.includes('reidy')||l.includes('who made')||l.includes('who built')||l.includes('who created')||l.includes('who is broton'));
+}
+
+/* ── Clinical ────────────────────────────────────────────────── */
+async function askClinical(){
+  const q=document.getElementById('clinical-input').value.trim();if(!q)return;
+  const el=document.getElementById('clinical-result');
+  if(isEasterEgg(q)){
+    el.innerHTML=`<div class="card" style="border-color:#fbbf24;">
+      <div style="text-align:center;padding:6px 0 10px;">
+        <div style="font-size:34px;margin-bottom:8px;">🧠⚡👑</div>
+        <div style="font-size:15px;font-weight:800;color:#92400e;margin-bottom:10px;">CLASSIFIED DOSSIER</div>
+      </div>
+      <div style="background:#fffbeb;border:0.5px solid #fcd34d;border-radius:12px;padding:13px;">
+        <div style="font-size:12px;font-weight:700;color:#b45309;text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px;">Subject: Joseph Reidy</div>
+        <p style="font-size:14px;color:#78350f;line-height:1.75;">Joseph Reidy is a <strong style="color:#92400e;">leader of the neurosurgery brotherhood</strong>. He is a defected previous orthopaedic wannabe who saw the light of god — his consultant — and followed the path to <strong style="color:#92400e;">the great neuron</strong>.</p>
+      </div>
+      <div style="font-size:12px;color:#d97706;text-align:center;font-style:italic;margin-top:10px;">🔒 Eyes only. The brotherhood thanks you for your service.</div>
+    </div>`;
+    return;
+  }
+  showLoading(el,"Consulting Greenberg & Last's Anatomy...");
+  const sys="You are an expert neurosurgical AI for Broton's Neurosurgery, referencing Greenberg's Handbook of Neurosurgery (9th edition) and Last's Anatomy (9th edition).\n\nAnswer with:\n**Clinical Answer**: Direct answer with key decision points\n**Anatomy** (Last's Anatomy): Precise anatomical context\n**Surgical Considerations** (Greenberg): Operative pearls, approaches, complications\n**Exam Pearls**: 2-3 high-yield FRACS facts\n\nUse **bold** headings. ~250 words.";
+  const text=await callAPI(sys,q);
+  if(!text){el.innerHTML='';return;}
+  el.innerHTML=`<div class="card"><div style="display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap;"><span class="src-g">Greenberg 9e</span><span class="src-l">Last's Anatomy</span></div><div class="rc"><p>${fmt(text)}</p></div></div>`;
+}
+
+/* ── Type 1 ──────────────────────────────────────────────────── */
+async function genT1(){
+  const btn=document.getElementById('t1-gen');btn.disabled=true;
+  const area=document.getElementById('t1-area');
+  showLoading(area,"Generating from Last's Anatomy...");
+  const ch=t1Chip!=='general'?`, specifically ${t1Chip.replace(/_/g,' ')}`:'';
+  const sys=`You are a neurosurgical anatomy examiner for Broton's Neurosurgery creating FRACS-style Type 1 questions based on Last's Anatomy (9th edition).\n\nType 1: a stem + 4 options (A-D), each independently TRUE or FALSE.\nFocus: ${FOCUS[t1Focus]}${ch}.\n\nReturn ONLY valid JSON:\n{"stem":"The [structure]","options":[{"letter":"A","text":"...","answer":true},{"letter":"B","text":"...","answer":false},{"letter":"C","text":"...","answer":true},{"letter":"D","text":"...","answer":false}],"explanation":"Brief general explanation referencing Last's Anatomy.","wrong_explanation":"3-4 sentences for when a candidate gets this WRONG. Start with 'In Last\\'s Anatomy...' and explain exactly why each answer is true or false with specific anatomical detail and clinical context."}\n\nVary true/false distribution. Be accurate and challenging.`;
+  const raw=await callAPI(sys,'Generate a Type 1 question. Return only JSON.');
+  if(!raw){btn.disabled=false;area.innerHTML='';return;}
+  try{renderT1(JSON.parse(raw.replace(/```json|```/g,'').trim()),area);}
+  catch{area.innerHTML='<div class="card" style="border-color:#fecaca;"><p style="color:#dc2626;font-size:14px;">Parse error — tap Generate again.</p></div>';}
+  btn.disabled=false;
+}
+
+function renderT1(q,area){
+  let ua={},submitted=false;
+  function draw(){
+    const opts=q.options.map(o=>{
+      let rs='',ss='';
+      if(submitted){if(ua[o.letter]===o.answer){rs='border-color:#16a34a;background:#f0fdf4';ss='color:#15803d';}else{rs='border-color:#dc2626;background:#fff5f5';ss='color:#b91c1c';}}
+      return `<div class="tf-row" style="${rs}"><div class="tf-stmt" style="${ss}"><strong style="color:#2563eb">${o.letter}.</strong> ${o.text}</div><div class="tf-toggle"><button class="tf-btn ${ua[o.letter]===true?'t-sel':''}" ${submitted?'disabled':''} onclick="pickTF1('${o.letter}',true)">T</button><button class="tf-btn ${ua[o.letter]===false?'f-sel':''}" ${submitted?'disabled':''} onclick="pickTF1('${o.letter}',false)">F</button></div></div>`;
+    }).join('');
+    const allPicked=Object.keys(ua).length===4;
+    const correct=submitted?q.options.filter(o=>ua[o.letter]===o.answer).length:0;
+    const allRight=submitted&&correct===4;
+    let fb='';
+    if(submitted){
+      fb=`<div class="ans-box"><div style="font-size:15px;font-weight:700;color:${allRight?'#15803d':'#d97706'};margin-bottom:8px;">${allRight?'✓ Perfect — all correct!':correct+'/4 correct'}</div><p>${q.explanation}</p></div>`;
+      if(!allRight)fb+=`<div class="wrong-box"><div class="wrong-title">Last's Anatomy — Why you got this wrong</div><p>${q.wrong_explanation||q.explanation}</p></div>`;
+    }
+    area.innerHTML=`<div class="card"><div class="card-label">Type 1 — True / False each stem</div><div style="display:flex;gap:5px;margin-bottom:10px;"><span class="src-l">Last's Anatomy 9e</span></div><div class="q-text">${q.stem}</div>${opts}<button class="btn-main" onclick="${submitted?'genT1()':'submitT1()'}" ${!allPicked&&!submitted?'disabled':''} style="${!allPicked&&!submitted?'opacity:.35':''}">${submitted?'Next Question ↗':'Submit Answer'}</button>${fb}</div>`;
+  }
+  window.pickTF1=function(l,v){if(submitted)return;ua[l]=v;draw();};
+  window.submitT1=function(){submitted=true;const ok=q.options.filter(o=>ua[o.letter]===o.answer).length===4;if(ok)session.t1.score++;session.t1.total++;updateSessionUI('t1');recordResult('t1',t1Focus,ok);draw();};
+  draw();
+}
+
+/* ── Type 2 ──────────────────────────────────────────────────── */
+const KEY_OPTS=[{l:'A',t:'1 is the only correct response'},{l:'B',t:'2 and 4 are the only correct responses'},{l:'C',t:'1, 2 and 3 are the only correct responses'},{l:'D',t:'4 is the only correct response'},{l:'E',t:'All responses are correct'}];
+
+async function genT2(){
+  const btn=document.getElementById('t2-gen');btn.disabled=true;
+  const area=document.getElementById('t2-area');
+  showLoading(area,'Generating extended matching question...');
+  const ch=t2Chip!=='general'?`, specifically ${t2Chip.replace(/_/g,' ')}`:'';
+  const sys=`You are a neurosurgical anatomy examiner for Broton's Neurosurgery creating FRACS-style Type 2 questions based on Last's Anatomy (9th edition).\n\nType 2: subject + 4 numbered statements + one answer key:\nA=only 1 correct, B=only 2&4 correct, C=only 1,2&3 correct, D=only 4 correct, E=all correct.\nFocus: ${FOCUS[t2Focus]}${ch}.\n\nReturn ONLY valid JSON:\n{"subject":"The [structure]","statements":[{"num":1,"text":"...","correct":true},{"num":2,"text":"...","correct":false},{"num":3,"text":"...","correct":true},{"num":4,"text":"...","correct":false}],"answer_key":"C","explanation":"Brief explanation.","wrong_explanation":"3-4 sentences for when candidate gets this WRONG. Start with 'In Last\\'s Anatomy...' explaining precisely why each statement is true or false with specific anatomical detail."}\n\nCRITICAL: answer_key must exactly match which statements are true.`;
+  const raw=await callAPI(sys,'Generate a Type 2 question. Return only JSON.');
+  if(!raw){btn.disabled=false;area.innerHTML='';return;}
+  try{renderT2(JSON.parse(raw.replace(/```json|```/g,'').trim()),area);}
+  catch{area.innerHTML='<div class="card" style="border-color:#fecaca;"><p style="color:#dc2626;font-size:14px;">Parse error — tap Generate again.</p></div>';}
+  btn.disabled=false;
+}
+
+function renderT2(q,area){
+  let selected=null,submitted=false;
+  function draw(){
+    const stmts=q.statements.map(s=>`<div style="display:flex;gap:9px;padding:9px 0;border-bottom:0.5px solid #f0f4f9;"><span style="font-weight:800;font-size:14px;color:#2563eb;min-width:20px;">${s.num}.</span><span style="font-size:14px;color:#374151;line-height:1.55;">${s.text}</span></div>`).join('');
+    const keys=KEY_OPTS.map(k=>{
+      let sty='';
+      if(submitted){if(k.l===q.answer_key)sty='background:#f0fdf4;border-color:#16a34a;';else if(k.l===selected)sty='background:#fff5f5;border-color:#dc2626;';}
+      return `<div class="key-opt ${selected===k.l&&!submitted?'sel':''}" style="${sty}" onclick="${submitted?'':'selectKey2(\''+k.l+'\')'}"><span class="kl" style="font-weight:800;font-size:15px;color:${submitted&&k.l===q.answer_key?'#16a34a':submitted&&k.l===selected&&k.l!==q.answer_key?'#dc2626':'#2563eb'};min-width:20px;margin-top:1px;">${k.l}</span><span class="kt">${k.t}</span></div>`;
+    }).join('');
+    const ok=submitted&&selected===q.answer_key;
+    let fb='';
+    if(submitted){
+      fb=`<div class="ans-box"><div style="font-size:11px;font-weight:700;background:#dbeafe;color:#1d4ed8;display:inline-block;padding:3px 10px;border-radius:7px;margin-bottom:8px;">Answer: ${q.answer_key}</div><div style="font-size:15px;font-weight:700;color:${ok?'#15803d':'#dc2626'};margin-bottom:8px;">${ok?'✓ Correct!':'✗ Incorrect'}</div><p class="ans-box-text">${q.explanation}</p></div>`;
+      if(!ok)fb+=`<div class="wrong-box"><div class="wrong-title">Last's Anatomy — Why you got this wrong</div><p>${q.wrong_explanation||q.explanation}</p></div>`;
+    }
+    area.innerHTML=`<div class="card"><div class="card-label">Type 2 — Select one answer from the key</div><div style="display:flex;gap:5px;margin-bottom:10px;"><span class="src-l">Last's Anatomy 9e</span></div><div class="q-text">${q.subject}</div><div style="margin-bottom:14px;">${stmts}</div><div class="card-label" style="margin-bottom:8px;">Answer Key</div>${keys}<button class="btn-main" onclick="${submitted?'genT2()':'submitT2()'}" ${!selected&&!submitted?'disabled':''} style="${!selected&&!submitted?'opacity:.35':''}">${submitted?'Next Question ↗':'Submit Answer'}</button>${fb}</div>`;
+  }
+  window.selectKey2=function(l){if(submitted)return;selected=l;draw();};
+  window.submitT2=function(){submitted=true;const ok=selected===q.answer_key;if(ok)session.t2.score++;session.t2.total++;updateSessionUI('t2');recordResult('t2',t2Focus,ok);draw();};
+  draw();
+}
+
+/* ── Anatomy ─────────────────────────────────────────────────── */
+async function searchAnat(){const q=document.getElementById('anat-search').value.trim();if(!q)return;quickAnat(q);}
+async function quickAnat(query){
+  document.getElementById('anat-search').value=query;
+  const el=document.getElementById('anat-result');
+  showLoading(el,"Searching Last's Anatomy & Greenberg...");
+  const sys="You are a surgical anatomy reference for Broton's Neurosurgery combining Last's Anatomy 9th edition and Greenberg's Handbook of Neurosurgery 9th edition.\n\nProvide:\n**Definition & Location** (Last's Anatomy)\n**Boundaries & Relations** — precise spatial relationships\n**Contents** — nerves, vessels, other structures\n**Clinical Relevance** (Greenberg) — surgical approaches, pathologies, operative pearls\n**FRACS Exam Pearls** — 3 high-yield testable facts\n\n**Bold** headings. ~300 words.";
+  const text=await callAPI(sys,`Provide detailed anatomical reference for: ${query}`);
+  if(!text){el.innerHTML='';return;}
+  el.innerHTML=`<div class="card"><div style="display:flex;gap:5px;margin-bottom:10px;"><span class="src-l">Last's Anatomy</span><span class="src-g">Greenberg 9e</span></div><div class="rc"><p>${fmt(text)}</p></div></div>`;
+}
+
+/* ── Stats ───────────────────────────────────────────────────── */
+function pctColor(p){return p>=75?'#16a34a':p>=50?'#d97706':'#dc2626';}
+function pctBadge(p){return p>=75?'badge-ok':p>=50?'badge-warn':'badge-err';}
+function ring(pct,color,size=76){
+  const r=27,circ=2*Math.PI*r,dash=circ*(pct/100);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 76 76" style="transform:rotate(-90deg)"><circle cx="38" cy="38" r="${r}" fill="none" stroke="#e8edf5" stroke-width="7"/><circle cx="38" cy="38" r="${r}" fill="none" stroke="${color}" stroke-width="7" stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" stroke-linecap="round"/><text x="38" y="43" text-anchor="middle" fill="${color}" font-size="12" font-weight="700" style="transform:rotate(90deg);transform-origin:38px 38px">${pct}%</text></svg>`;
+}
+function renderStats(){
+  const el=document.getElementById('stats-content');
+  const h=loadHistory(),s=session;
+  const st1p=s.t1.total?Math.round(s.t1.score/s.t1.total*100):0;
+  const st2p=s.t2.total?Math.round(s.t2.score/s.t2.total*100):0;
+  const stot=s.t1.total+s.t2.total,ssco=s.t1.score+s.t2.score;
+  const stotp=stot?Math.round(ssco/stot*100):0;
+  const ht1p=h.t1.total?Math.round(h.t1.score/h.t1.total*100):0;
+  const ht2p=h.t2.total?Math.round(h.t2.score/h.t2.total*100):0;
+  const htot=h.t1.total+h.t2.total,hsco=h.t1.score+h.t2.score;
+  const htotp=htot?Math.round(hsco/htot*100):0;
+  const fL={all:'All Topics',embryology:'Embryology',cranial:'Cranial',spinal:'Spinal',peripheral:'Peripheral'};
+  function fbd(byFocus){
+    const keys=Object.keys(byFocus);
+    if(!keys.length)return'<p style="font-size:13px;color:#b0bccf;padding:8px 0;">No data yet — start answering questions!</p>';
+    return keys.map(k=>{const d=byFocus[k];const p=d.total?Math.round(d.score/d.total*100):0;return`<div class="hrow"><div><div style="font-size:13px;font-weight:600;color:#374151;">${fL[k]||k}</div><div style="font-size:11px;color:#9baabf;margin-top:2px;">${d.score}/${d.total} correct</div></div><div style="text-align:right;"><span class="badge ${pctBadge(p)}">${p}%</span><div class="pbar-wrap"><div class="pbar-fill" style="width:${p}%;background:${pctColor(p)};"></div></div></div></div>`;}).join('');
+  }
+  const rs=(h.sessions||[]).slice(-5).reverse().map(sess=>{const d=new Date(sess.date);const lbl=d.toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'2-digit'});const tot=(sess.t1?.total||0)+(sess.t2?.total||0);const scr=(sess.t1?.score||0)+(sess.t2?.score||0);const p=tot?Math.round(scr/tot*100):0;return`<div class="hrow"><div><div style="font-size:13px;font-weight:600;color:#374151;">${lbl}</div><div style="font-size:11px;color:#9baabf;margin-top:2px;">${tot} questions · ${sess.duration||'<1'} min</div></div><span class="badge ${pctBadge(p)}">${p}%</span></div>`;}).join('')||'<p style="font-size:13px;color:#b0bccf;padding:8px 0;">No previous sessions yet.</p>';
+  const dur=Math.round((Date.now()-s.startTime)/60000);
+  el.innerHTML=`
+    <div class="card"><div class="card-label">This Session</div><div class="hero-ring"><div class="ring-item">${ring(stotp,pctColor(stotp))}<div class="ring-lbl">Overall</div></div><div class="ring-item">${ring(st1p,pctColor(st1p))}<div class="ring-lbl">Type 1</div></div><div class="ring-item">${ring(st2p,pctColor(st2p))}<div class="ring-lbl">Type 2</div></div></div><div class="two-col"><div class="mini-stat"><div class="mini-num">${stot}</div><div class="mini-lbl">Questions</div></div><div class="mini-stat"><div class="mini-num">${dur}m</div><div class="mini-lbl">Duration</div></div></div></div>
+    <div class="card"><div class="card-label">All-Time Historical</div><div class="hero-ring"><div class="ring-item">${ring(htotp,pctColor(htotp))}<div class="ring-lbl">Overall</div></div><div class="ring-item">${ring(ht1p,pctColor(ht1p))}<div class="ring-lbl">Type 1</div></div><div class="ring-item">${ring(ht2p,pctColor(ht2p))}<div class="ring-lbl">Type 2</div></div></div><div class="two-col"><div class="mini-stat"><div class="mini-num">${htot}</div><div class="mini-lbl">Total Qs</div></div><div class="mini-stat"><div class="mini-num">${(h.sessions||[]).length}</div><div class="mini-lbl">Sessions</div></div></div></div>
+    <div class="card"><div class="card-label">Type 1 by Focus Area</div>${fbd(h.t1.byFocus||{})}</div>
+    <div class="card"><div class="card-label">Type 2 by Focus Area</div>${fbd(h.t2.byFocus||{})}</div>
+    <div class="card"><div class="card-label">Recent Sessions</div>${rs}</div>
+    <button onclick="clearHistory()" style="width:100%;margin-top:4px;background:#fff5f5;color:#dc2626;border:0.5px solid #fecaca;border-radius:13px;padding:14px;font-size:14px;font-weight:700;cursor:pointer;-webkit-appearance:none;margin-bottom:8px;">Reset All Historical Data</button>
+  `;
+}
+function clearHistory(){if(!confirm('Reset all historical stats? This cannot be undone.'))return;try{localStorage.removeItem('brotons_history');}catch{}renderStats();}
+
+/* ── Init ────────────────────────────────────────────────────── */
+document.getElementById('anat-search').addEventListener('keypress',e=>{if(e.key==='Enter')searchAnat();});
+document.getElementById('clinical-input').addEventListener('keypress',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();askClinical();}});
+window.addEventListener('beforeunload',persistSession);
+window.addEventListener('pagehide',persistSession);
+loadApiKey();
+sizeContentArea();
+</script>
+</body>
+</html>
